@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: ${{ inputs.head != '' && '0' || '1' }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Confirm dispatched source
         if: github.event_name == 'workflow_dispatch' && inputs.source != ''
@@ -66,6 +66,8 @@ jobs:
       - uses: ./.akros
       - run: mise run setup
       - run: mise run check
+        env:
+          REQUIRE_CLEAN_HISTORY: 'true'
       - name: Validated tree ${{ steps.merge.outputs.tree }}
         if: inputs.head != ''
         env:
