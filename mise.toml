@@ -3,38 +3,76 @@ bun = "1.4.1"
 node = "24.18.1"
 python = "3.13.11"
 actionlint = "1.7.12"
+shellcheck = "0.11.0"
+"github:nicodes/akros" = "0.0.17"
+gh = "2.83.0"
+gitleaks = "8.30.1"
 
 [env]
 BUN_OPTIONS = "--no-env-file"
-TOOLS_ROOT = "{{ get_env(name='TOOLS_ROOT', default=config_root ~ '/.ci-tools') }}"
 PYTHONDONTWRITEBYTECODE = "1"
 
-[tasks.install]
-run = "bun install --cwd app --frozen-lockfile"
+[settings.task]
+run_auto_install = false
 
-[tasks.lint]
-run = ["actionlint", "bun run --cwd app typecheck", "python3 .github/scripts/check-documentation.py"]
+[tasks.help]
+description = "List the static site tasks"
+run = "printf '%s\\n' 'mise run setup' 'mise run check' 'mise run build' 'mise run test' 'mise run dev' 'mise run stop' 'mise run clean'"
+
+[tasks.setup]
+description = "Install the signed toolchain and frozen Astro dependencies"
+run = ["mise install --locked", "mise exec -- akros --fetch", "mise run install"]
+
+[tasks.install]
+description = "Install the locked landing page dependencies"
+run = "cd app && bun install --frozen-lockfile"
 
 [tasks.build]
-run = "bun run --cwd app build"
+description = "Build the Astro landing page"
+run = "cd app && bun run build"
 
 [tasks.artifact-check]
-run = ["python3 \"$TOOLS_ROOT/helpers/site-contract.py\" app/dist --budget scripts/site-budget.toml", "python3 scripts/check-assets.py"]
+description = "Check the actual export metadata, markup, artwork, and byte budget"
+run = ["python3 -I -B scripts/site-contract.py app/dist --budget scripts/site-budget.toml", "python3 -I -B tests/check-assets.py"]
 
-[tasks.test]
-run = [{ task = "build" }, { task = "artifact-check" }]
+[tasks.lint]
+description = "Check the typed Astro source, workflow, and README"
+run = ["actionlint", "cd app && bun run typecheck", "python3 -I -B .github/scripts/check-documentation.py"]
+
+[tasks."test:lint"]
+description = "Check the site source and Akros repository policy"
+run = ["mise run lint", "akros check"]
 
 [tasks.vuln]
-run = "python3 \"$TOOLS_ROOT/helpers/audit.py\" app"
+description = "Run the dependency audit against the exact locked and installed packages"
+run = "python3 -I -B scripts/dependency-audit.py"
+
+[tasks."test:security"]
+description = "Audit the site dependencies and scan authored source"
+run = ["mise run vuln", "gitleaks dir --redact --no-banner --max-target-megabytes=4 --config .gitleaks.toml ."]
+
+[tasks.test]
+description = "Check site source and validate the existing static export"
+depends = ["test:lint", "test:security"]
+run = "mise run artifact-check"
 
 [tasks.check]
-run = [{ task = "install" }, { task = "lint" }, { task = "test" }, { task = "vuln" }]
+description = "Run the complete static site validation"
+run = ["mise run build", "mise run test"]
 
 [tasks.dev]
-run = "python3 \"$TOOLS_ROOT/helpers/dev.py\" run --state .local/dev --prepare '[\"bun\",\"install\",\"--cwd\",\"app\",\"--frozen-lockfile\"]' --policy-input mise.toml -- bun run --cwd app dev --host 127.0.0.1 --port 4321"
+description = "Start the pinned Astro dev server under the checkout session lease"
+run = '''
+python3 -I -B scripts/dev.py run --state .local/dev \
+  --prepare '["mise","run","install"]' \
+  --policy-input mise.toml --policy-input mise.lock --policy-input scripts/static-site.py \
+  -- bash -c 'cd app && exec python3 -I -B ../scripts/static-site.py --host 127.0.0.1 --port 4321'
+'''
 
 [tasks.stop]
-run = "python3 \"$TOOLS_ROOT/helpers/dev.py\" stop --state .local/dev"
+description = "Stop the dev session owned by this checkout"
+run = "python3 -I -B scripts/dev.py stop --state .local/dev"
 
 [tasks.clean]
-run = "python3 \"$TOOLS_ROOT/helpers/clean.py\" --path app/dist --path app/.astro"
+description = "Remove the generated export while the development session is stopped"
+run = "python3 -I -B scripts/dev.py clean --state .local/dev -- akros clean app/dist app/.astro"

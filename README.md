@@ -1,10 +1,10 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 0f8c70c4d5ad335ab591d3291b9e9b5b4e06f708bf2d42c9298181ffa987876e -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 04d91af4b464d30358180f3c099d407393f7448def9bef32f76dd09b9821faa4 -->
 
 # Astry website
 
 Static Astro landing page for Astry. Source lives in `app/`.
 
-Install [mise](https://mise.jdx.dev/) and check out [nicodes/tools at the reviewed revision](https://github.com/nicodes/tools/tree/39666e8d26d2bd0e1c7e5fee6f289fd0fd3a5202) into `.ci-tools`. Run `mise install`, then `mise run dev`. The local site opens at `http://127.0.0.1:4321`. `mise run stop` stops this checkout's session.
+Install [mise](https://mise.jdx.dev/) and run `mise run setup` to install the pinned toolchain and frozen dependencies. Run `mise run dev` to start the local site at `http://127.0.0.1:4321`. `mise run stop` stops this checkout's session.
 
 Run `mise run check` for type checks, the production build, metadata and accessibility assertions, artwork checks, performance budgets and dependency auditing. `mise run clean` removes generated site output.
 

@@ -1,0 +1,83 @@
+version: 2
+updates:
+- package-ecosystem: github-actions
+  directories:
+  - /
+  - /.akros
+  schedule:
+    interval: daily
+  open-pull-requests-limit: 5
+  cooldown:
+    default-days: 3
+    exclude:
+    - nicodes/akros*
+  groups:
+    routine-updates:
+      patterns:
+      - '*'
+      exclude-patterns:
+      - nicodes/akros*
+      - nicodes/komizo-actions/*
+      - aviorstudio/gdam-actions/*
+      - '*clerk*'
+      - '*pocketbase*'
+      - '*crypto*'
+      - '*jsonwebtoken*'
+      - '*jose*'
+      - '*oauth*'
+      - '*openid*'
+      - '*passport*'
+      - '*bcrypt*'
+      - '*argon2*'
+      - '@noble/*'
+      - '*prisma*'
+      - '*drizzle*'
+      - '*migrate*'
+      - '@astrojs/check'
+      - modernc.org/sqlite
+      - github.com/jackc/pgx/*
+      - github.com/go-sql-driver/mysql
+      - go.mongodb.org/mongo-driver/*
+      update-types:
+      - minor
+      - patch
+    akros:
+      patterns:
+      - nicodes/akros*
+    managed-releases:
+      patterns:
+      - nicodes/komizo-actions/*
+      - aviorstudio/gdam-actions/*
+      update-types:
+      - minor
+      - patch
+    security-fixes:
+      applies-to: security-updates
+      patterns:
+      - '*'
+      exclude-patterns:
+      - nicodes/akros*
+      - nicodes/komizo-actions/*
+      - aviorstudio/gdam-actions/*
+      - '*clerk*'
+      - '*pocketbase*'
+      - '*crypto*'
+      - '*jsonwebtoken*'
+      - '*jose*'
+      - '*oauth*'
+      - '*openid*'
+      - '*passport*'
+      - '*bcrypt*'
+      - '*argon2*'
+      - '@noble/*'
+      - '*prisma*'
+      - '*drizzle*'
+      - '*migrate*'
+      - modernc.org/sqlite
+      - github.com/jackc/pgx/*
+      - github.com/go-sql-driver/mysql
+      - go.mongodb.org/mongo-driver/*
+- package-ecosystem: bun
+  directory: /app
+  schedule:
+    interval: weekly
