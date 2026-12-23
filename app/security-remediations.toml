@@ -1,8 +1,2 @@
-[[remediations]]
-kind = "accepted"
-package = "http-cache-semantics"
-version = "4.2.0"
-owner = "nicodes"
-review_date = "2026-12-15"
-advisories = ["GHSA-ch52-4w7c-c8xp"]
-rationale = "This is a transitive build-tooling dependency of the static Astro website. The application declares no server output or adapter; only HTML, CSS and authored assets from app/dist are published. No server-side JavaScript or shared response cache is deployed. Retain the existing review deadline and advisory scope; reconsider when the compatible upstream dependency is fixed."
+# No advisory is accepted now. scripts/dependency-audit.py describes the fields of an entry.
+remediations = []
