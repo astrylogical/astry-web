@@ -4,7 +4,7 @@ node = "24.18.1"
 python = "3.13.11"
 actionlint = "1.7.12"
 shellcheck = "0.11.0"
-"github:nicodes/akros" = "0.0.17"
+"github:nicodes/akros" = "0.10.0"
 gh = "2.83.0"
 gitleaks = "8.30.1"
 
@@ -44,12 +44,12 @@ description = "Check the site source and Akros repository policy"
 run = ["mise run lint", "akros check"]
 
 [tasks.vuln]
-description = "Run the dependency audit against the exact locked and installed packages"
+description = "Apply the reviewed advisory list to the locked and installed packages"
 run = "python3 -I -B scripts/dependency-audit.py"
 
 [tasks."test:security"]
-description = "Audit the site dependencies and scan authored source"
-run = ["mise run vuln", "gitleaks dir --redact --no-banner --max-target-megabytes=4 --config .gitleaks.toml ."]
+description = "Fail for new dependency advisories and scan authored source"
+run = "akros recipe security --config --bun app --audit-level low"
 
 [tasks.test]
 description = "Check site source and validate the existing static export"
